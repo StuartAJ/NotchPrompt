@@ -161,6 +161,17 @@ public final class TeleprompterViewModel: ObservableObject {
         syncEngine()
     }
 
+    public func handlePrimaryPlaybackAction() async {
+        switch sessionState {
+        case .prompting:
+            pausePrompting()
+        case .paused, .calibrating:
+            resumePrompting()
+        case .idle, .permissionDenied:
+            await startPrompting()
+        }
+    }
+
     public func toggleOverlayVisibility() {
         overlayVisible ? hideOverlay() : showOverlay()
     }

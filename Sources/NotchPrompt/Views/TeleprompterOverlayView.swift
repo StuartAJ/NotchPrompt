@@ -40,10 +40,8 @@ struct TeleprompterOverlayView: View {
             Spacer()
 
             overlayChromeButton(systemName: viewModel.sessionState == .prompting ? "pause.fill" : "play.fill") {
-                if viewModel.sessionState == .prompting {
-                    viewModel.pausePrompting()
-                } else {
-                    viewModel.resumePrompting()
+                Task {
+                    await viewModel.handlePrimaryPlaybackAction()
                 }
             }
 
