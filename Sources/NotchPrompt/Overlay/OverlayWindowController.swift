@@ -1,6 +1,17 @@
 @preconcurrency import AppKit
 import SwiftUI
 
+private final class OverlayPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { false }
+}
+
+private final class OverlayHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+}
+
 @MainActor
 final class OverlayWindowController {
     private weak var viewModel: TeleprompterViewModel?
@@ -36,7 +47,7 @@ final class OverlayWindowController {
     private func ensurePanel() {
         guard panel == nil, let viewModel else { return }
 
-        let panel = NSPanel(
+        let panel = OverlayPanel(
             contentRect: CGRect(x: 0, y: 0, width: 820, height: 152),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
@@ -49,13 +60,14 @@ final class OverlayWindowController {
         panel.isMovable = false
         panel.isMovableByWindowBackground = false
         panel.hidesOnDeactivate = false
+        panel.becomesKeyOnlyIfNeeded = true
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = false
         panel.sharingType = .none
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
-        panel.contentView = NSHostingView(rootView: TeleprompterOverlayView(viewModel: viewModel))
+        panel.contentView = OverlayHostingView(rootView: TeleprompterOverlayView(viewModel: viewModel))
 
         self.panel = panel
     }

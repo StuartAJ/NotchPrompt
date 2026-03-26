@@ -1,3 +1,4 @@
+import AppKit
 import Combine
 import Foundation
 
@@ -125,6 +126,7 @@ public final class TeleprompterViewModel: ObservableObject {
 
     public func startPrompting() async {
         configureAppEnvironmentIfNeeded()
+        NSApp.activate(ignoringOtherApps: true)
 
         let granted = await detector.requestPermissionIfNeeded()
         guard granted else {
